@@ -95,7 +95,7 @@ flags you leave out keep their previous values.`,
 	f.SortFlags = false
 	f.Float64Var(&lat, "lat", 0, "Latitude in degrees (required)")
 	f.Float64Var(&lon, "lon", 0, "Longitude in degrees (required)")
-	f.Float64Var(&temp, "temp", 22, "Indoor temperature in °C")
+	f.Float64Var(&temp, "temp", 22, "Indoor temperature in °C (warmer outdoor days override it)")
 	f.StringVar(&light, "light", "mid", "Distance to window: near | mid | far")
 	f.IntVar(&humidity, "humidity-offset", 0, "Extra indoor humidity in %p\ne.g. 5 for a kitchen with cooking steam")
 	_ = c.MarkFlagRequired("lat")

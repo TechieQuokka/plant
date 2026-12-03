@@ -119,6 +119,7 @@ func (a *app) env() model.Env {
 		IndoorTemp:     a.settings.IndoorTemp,
 		HumidityOffset: float64(a.settings.HumidityOffset),
 		WindowFactor:   preset.Light[a.settings.Light],
+		Latitude:       a.settings.Lat,
 	}
 }
 

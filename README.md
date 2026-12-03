@@ -101,27 +101,38 @@ plant                      Show watering status of all plants
 Presets: basil, cactus, fern, lavender, lettuce, mint, monstera, pepper, pothos, rosemary,
 strawberry, succulent, tomato. They are rough starting points; tune with `plant edit`.
 
+**Calibrating.** If you know how long a plant lasts before wilting, tune `--kc` until the
+predicted interval at `--threshold 0.7` is about 70% of that time. Checking the soil 2–3 cm deep
+when a watering is due, then adjusting `--kc`, works well too.
+
 ## How it works
 
 Designed for **indoor** plants in plastic pots (no rain, little wind, dim light).
 
 1. **Indoor air dryness.** Outdoor humidity reaches the room through ventilation, so the indoor
-   relative humidity is estimated from the outdoor vapor pressure and your indoor temperature:
+   relative humidity is estimated from the outdoor vapor pressure and the indoor temperature
+   (your heating set point, or the outdoor mean when it is warmer, as in summer):
 
    ```
+   T_in    = max(T_set, T_out)
    e_s(T)  = 0.6108 · exp(17.27·T / (T + 237.3))         saturation vapor pressure [kPa]
-   RH_in   = RH_out · e_s(T_out) / e_s(T_in) + offset       clamped to 10–75 %
+   RH_in   = RH_out · e_s(T_out) / e_s(T_in) + offset       clamped to 10–65 %
    VPD_in  = e_s(T_in) · (1 − RH_in)                        vapor pressure deficit [kPa]
    ```
 
-2. **Daily water loss.** `ET = Kc · (α · VPD_in + β · light)`, where light combines the sky
-   condition with the distance to the window.
+2. **Seasons.** Daylight follows the sun: the sky condition and window distance are scaled by the
+   extraterrestrial radiation `Ra` for your latitude and the day of year, relative to its annual
+   mean (about 0.55 in December and 1.45 in June in Seoul). A growth-season factor
+   `g = 0.95 + 0.15 · cos(2π (doy − 196) / 365)` lowers water use to 0.8 in mid-winter and
+   raises it to 1.1 in mid-summer.
 
-3. **Pot water balance** (FAO-56 style). The pot holds `TAW = 1000 · AW · depth` mm of usable
+3. **Daily water loss.** `ET = Kc · g · (α · VPD_in + β · light)` with `α = 0.5`, `β = 3.8`.
+
+4. **Pot water balance** (FAO-56 style). The pot holds `TAW = 1000 · AW · depth` mm of usable
    water; watering is due once the cumulative loss since the last watering reaches
-   `RAW = threshold · TAW`.
+   `RAW = threshold · TAW`. Calculations are done per day.
 
-4. **Weather over time.** Each run stores the ~3-day forecast per day (newer forecasts overwrite
+5. **Weather over time.** Each run stores the ~3-day forecast per day (newer forecasts overwrite
    older ones). Days beyond the forecast use the forecast average; past days that were never
    fetched are linearly interpolated, and a warning tells you how many days were estimated.
 

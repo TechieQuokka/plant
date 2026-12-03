@@ -15,7 +15,7 @@ import (
 )
 
 // Version is the CLI version.
-const Version = "1.0.0"
+const Version = "1.1.0"
 
 // NewRoot builds the command tree.
 func NewRoot() *cobra.Command {
