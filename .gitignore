@@ -1,0 +1,10 @@
+# Built binary
+/plant
+
+# Local data and secrets (never commit)
+.env
+*.key
+weather_api_key
+settings.json
+plants.json
+weather.json
