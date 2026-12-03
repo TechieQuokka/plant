@@ -14,12 +14,16 @@ import (
 	"github.com/TechieQuokka/plant/internal/ui"
 )
 
+// Version is the CLI version.
+const Version = "1.0.0"
+
 // NewRoot builds the command tree.
 func NewRoot() *cobra.Command {
 	cobra.EnableCommandSorting = false
 
 	root := &cobra.Command{
 		Use:           "plant",
+		Version:       Version,
 		Short:         "Show watering status of all plants",
 		Long:          "plant - keep your plants watered on schedule",
 		Args:          cobra.NoArgs,
@@ -155,7 +159,7 @@ func printTree(w io.Writer, root *cobra.Command) {
 	for _, l := range lines {
 		fmt.Fprintf(w, "%s%s\n", ui.Pad(l.prefix+l.name, width), l.desc)
 	}
-	fmt.Fprint(w, "\nRun 'plant <command> --help' for details.\n")
+	fmt.Fprint(w, "\nRun 'plant <command> --help' for details, 'plant --version' for the version.\n")
 }
 
 // printCommandHelp prints description, arguments, flags and examples.
